@@ -2,6 +2,7 @@ using System.CommandLine;
 using System.CommandLine.Invocation;
 using System.CommandLine.Parsing;
 using C4InterFlow.Automation;
+using C4InterFlow.Cli.Commands.Options;
 using C4InterFlow.Cli.Configuration;
 using Serilog;
 
@@ -14,13 +15,24 @@ public class ExecuteCommandsCommand : Command
     public ExecuteCommandsCommand() : base(COMMAND_NAME,
         $"Executes the commands defined in '{ConfigLoader.FILE_NAME}' found in the current directory, in order. Stops at the first failure.")
     {
+        var formatsOption = DiagramFormatsOption.Get();
+        formatsOption.Description = $"Overrides 'formats' for the configured commands that support it. {formatsOption.Description}";
+        AddOption(formatsOption);
+
         this.SetHandler(async (InvocationContext context) =>
         {
-            Environment.ExitCode = await Execute(context.Parser);
+            var formats = context.ParseResult.GetValueForOption(formatsOption);
+            var overrides = new List<CommandOption>();
+            if (formats is { Length: > 0 })
+            {
+                overrides.Add(new CommandOption(CommandsSchemaBuilder.ToKey(formatsOption.Name), $"--{formatsOption.Name}", formats, true));
+            }
+
+            Environment.ExitCode = await Execute(context.Parser, overrides);
         });
     }
 
-    private static async Task<int> Execute(Parser parser)
+    private static async Task<int> Execute(Parser parser, IReadOnlyList<CommandOption> overrides)
     {
         try
         {
@@ -46,7 +58,12 @@ public class ExecuteCommandsCommand : Command
                 return 1;
             }
 
-            var commands = config!.Commands;
+            // An option passed to this command replaces the same option in the configuration,
+            // but only for the commands that support it.
+            var supportedCommands = CommandsSchemaBuilder.GetSupportedCommands(parser);
+            var commands = config!.Commands
+                .Select(x => x.WithOverrides(overrides, supportedCommands.First(c => c.Name == x.Command)))
+                .ToList();
 
             // Fail before running anything if any 'clearOutputDir' target is unsafe.
             for (var i = 0; i < commands.Count; i++)

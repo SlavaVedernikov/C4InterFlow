@@ -12,3 +12,5 @@ commands:
         - context
         - container
       outputDir: ./Diagrams
+      formats:
+        - svg

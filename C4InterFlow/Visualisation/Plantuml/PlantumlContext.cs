@@ -9,7 +9,6 @@ public partial class PlantumlContext : IDisposable
     protected bool UsingStandardLibraryBaseUrl { get; set; }
     private bool GenerateDiagramImages { get; set; }
     private bool GenerateDiagramSvgImages { get; set; }
-    private bool GenerateDiagramMdDocuments { get; set; }
     private string? PlantumlJarPath { get; set; }
     private readonly object _jarLock = new();
     private ProcessStartInfo ProcessInfo { get; }
@@ -23,7 +22,6 @@ public partial class PlantumlContext : IDisposable
         UsingStandardLibraryBaseUrl = false;
         GenerateDiagramImages = false;
         GenerateDiagramSvgImages = false;
-        GenerateDiagramMdDocuments = false;
 
         ProcessInfo = new ProcessStartInfo
         {
@@ -57,17 +55,6 @@ public partial class PlantumlContext : IDisposable
     }
 
     /// <summary>
-    /// The C4Sharp will generate *.puml files of your diagram.
-    /// Also, you could save the *.md files using this method
-    /// </summary>
-    /// <returns></returns>
-    public PlantumlContext UseDiagramMdDocumentBuilder()
-    {
-        GenerateDiagramMdDocuments = true;
-        return this;
-    }
-
-    /// <summary>
     /// It creates a Puml file into the default directory "./c4"
     /// If the attribute of Session GenerateDiagramImages is true
     /// It generates png files of the diagram
@@ -96,11 +83,6 @@ public partial class PlantumlContext : IDisposable
 
         if (GenerateDiagramImages) SaveDiagramFiles(outputDirectory, path, fileName, "png");
         if (GenerateDiagramSvgImages) SaveDiagramFiles(outputDirectory, path, fileName, "svg");
-        if (GenerateDiagramMdDocuments)
-        {
-            if(!GenerateDiagramImages) SaveDiagramFiles(outputDirectory, path, fileName, "png");
-            SaveMdFiles(outputDirectory, path, fileName);
-        }
     }
 }
 
@@ -179,37 +161,6 @@ public partial class PlantumlContext
         catch (Exception e)
         {
             throw new PlantumlException($"{nameof(PlantumlException)}: puml file not found.", e);
-        }
-    }
-
-    /// <summary>
-    /// Save puml file. It's creates path if non exists.
-    /// </summary>
-    /// <param name="diagram">C4 Diagram</param>
-    /// <param name="path">Output path</param>
-    private void SaveMdFiles(string outputDirectory, string path, string fileName)
-    {
-        try
-        {
-            var directory = new DirectoryInfo(Path.Combine(outputDirectory, path)).FullName;
-            var filePath = Path.Combine(directory, fileName);
-            if (string.IsNullOrEmpty(directory))
-            {
-                throw new PlantumlException($"{nameof(PlantumlException)}: png file not found.");
-            }
-            var mdFilePath = filePath.Replace(".puml", ".md");
-            var pngFileName = Uri.EscapeDataString(fileName.Replace(".puml", ".png"));
-            var title = $"{fileName.Replace(".puml", string.Empty)}";
-            var alt = $"{path.Replace(Path.DirectorySeparatorChar, '-').Replace(Path.AltDirectorySeparatorChar, '-')} - {title}";
-            using (StreamWriter writer = new StreamWriter(mdFilePath))
-            {
-                writer.WriteLine($"# {title}");
-                writer.WriteLine($"![{alt}](./{pngFileName})");
-            }
-        }
-        catch (Exception e)
-        {
-            throw new PlantumlException($"{nameof(PlantumlException)}: Could not save md file.", e);
         }
     }
 

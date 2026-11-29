@@ -547,10 +547,6 @@ public class DrawDiagramsCommand : Command
         {
             context.UseDiagramSvgImageBuilder();
         }
-        if (formats.Contains(DiagramFormatsOption.MD))
-        {
-            context.UseDiagramMdDocumentBuilder();
-        }
 
         var diagramType = (style!.Value == SequenceDiagramStyle.C4 ? DiagramTypesOption.C4_SEQUENCE : DiagramTypesOption.SEQUENCE);
         var progress = new ConcurrentProgress(businessProcesses.Count());
@@ -605,10 +601,6 @@ public class DrawDiagramsCommand : Command
         if (formats.Contains(DiagramFormatsOption.SVG))
         {
             context.UseDiagramSvgImageBuilder();
-        }
-        if (formats.Contains(DiagramFormatsOption.MD))
-        {
-            context.UseDiagramMdDocumentBuilder();
         }
 
         var diagramType = isStatic ? DiagramTypesOption.C4_STATIC : DiagramTypesOption.C4;
@@ -665,10 +657,6 @@ public class DrawDiagramsCommand : Command
         {
             context.UseDiagramSvgImageBuilder();
         }
-        if (formats.Contains(DiagramFormatsOption.MD))
-        {
-            context.UseDiagramMdDocumentBuilder();
-        }
 
         var diagramType = (style!.Value == SequenceDiagramStyle.C4 ? DiagramTypesOption.C4_SEQUENCE : DiagramTypesOption.SEQUENCE);
         var progress = new ConcurrentProgress(interfaces.Count());
@@ -724,10 +712,6 @@ public class DrawDiagramsCommand : Command
         if (formats.Contains(DiagramFormatsOption.SVG))
         {
             context.UseDiagramSvgImageBuilder();
-        }
-        if (formats.Contains(DiagramFormatsOption.MD))
-        {
-            context.UseDiagramMdDocumentBuilder();
         }
 
         if (scope == DiagramScopesOption.ALL_SOFTWARE_SYSTEMS)

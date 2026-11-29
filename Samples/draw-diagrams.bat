@@ -18,6 +18,12 @@
 @IF %ERRORLEVEL% EQU 1 SET "detect-output-changes=FALSE"
 @IF %ERRORLEVEL% EQU 2 SET "detect-output-changes=TRUE"
 
+:: puml diagrams are always generated, so it is the default and needs no option
+@CHOICE /c PSN /T %_TIMEOUT_% /D P /M "Diagram formats - [P]uml, [S]vg or p[N]g (default: puml)"
+@IF %ERRORLEVEL% EQU 1 SET "formats-option=--formats puml"
+@IF %ERRORLEVEL% EQU 2 SET "formats-option=--formats svg"
+@IF %ERRORLEVEL% EQU 3 SET "formats-option=--formats png"
+
 @SET ALL_ARGS=%*
 @IF NOT DEFINED ALL_ARGS SET "ALL_ARGS="
 

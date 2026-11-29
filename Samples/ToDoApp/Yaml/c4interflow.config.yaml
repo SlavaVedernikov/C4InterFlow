@@ -9,6 +9,8 @@ commands:
       levelsOfDetails:
         - container
       outputDir: ./Diagrams/Current
+      formats:
+        - svg
 
   - command: draw-diagrams
     clearOutputDir: true

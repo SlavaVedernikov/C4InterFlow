@@ -18,6 +18,35 @@ public sealed record CommandConfig(string Command, bool ClearOutputDir, IReadOnl
         : null;
 
     /// <summary>
+    /// Returns a copy of the command where the given options replace the options with the same key.
+    /// Options that the command does not support are ignored.
+    /// </summary>
+    public CommandConfig WithOverrides(IEnumerable<CommandOption> overrides, System.CommandLine.Command definition)
+    {
+        var options = Options.ToList();
+
+        foreach (var option in overrides)
+        {
+            if (!definition.Options.Any(x => $"--{x.Name}" == option.CliOption))
+            {
+                continue;
+            }
+
+            var index = options.FindIndex(x => x.Key == option.Key);
+            if (index >= 0)
+            {
+                options[index] = option;
+            }
+            else
+            {
+                options.Add(option);
+            }
+        }
+
+        return this with { Options = options };
+    }
+
+    /// <summary>
     /// The CLI arguments that execute the command with its options.
     /// </summary>
     public IEnumerable<string> ToArguments()

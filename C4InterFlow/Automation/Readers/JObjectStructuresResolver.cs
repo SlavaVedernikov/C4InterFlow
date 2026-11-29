@@ -10,7 +10,7 @@ namespace C4InterFlow.Automation.Readers
 {
     public class JObjectStructuresResolver : IStructuresResolver
     {
-        private static ConcurrentDictionary<string, object> _aliasToStructureMap = new ConcurrentDictionary<string, object>();
+        private readonly ConcurrentDictionary<string, object> _aliasToStructureMap = new ConcurrentDictionary<string, object>();
         private JObject? RootJObject { get; init; }
 
         public JObjectStructuresResolver()
